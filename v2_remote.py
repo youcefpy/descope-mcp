@@ -25,7 +25,6 @@ def add_a_note(text: str) -> dict:
     """Save a new note."""
     return add_note(owner="local", text=text)
 
-
 @mcp.tool()
 def delete_a_note(note_id: int) -> str:
     """Delete a note by id."""

@@ -11,7 +11,7 @@ from notes_db import add_note, delete_note, list_notes
 mcp = FastMCP("notes")
 
 
-@mcp.tool()
+@mcp.tool(description="List all saved notes")
 def list_my_notes() -> list[dict]:
     """List all saved notes."""
     return list_notes(owner="local")

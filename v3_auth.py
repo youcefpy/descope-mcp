@@ -14,7 +14,13 @@ What changed vs v2:
 import os
 
 import httpx
-from descope_mcp import DescopeMCP, InsufficientScopeError, get_connection_token, require_scopes, validate_token
+from descope_mcp import (
+    DescopeMCP,
+    InsufficientScopeError,
+    get_connection_token,
+    require_scopes,
+    validate_token,
+)
 from dotenv import load_dotenv
 from fastmcp import FastMCP
 from fastmcp.server.auth.providers.descope import DescopeProvider
