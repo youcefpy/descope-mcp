@@ -32,22 +32,24 @@ def delete_a_note(note_id: int) -> str:
 
 
 @mcp.resource(
-    uri="https://gaia-x.eu/wp-content/uploads/2024/09/Compliance-Document_24.06.pdf",      # Explicit URI (required)
-    name="GaiaXCompilance",     # Custom name
-    description="Provide the compliance for a company if there have respecte the compliance", # Custom description
-    mime_type="application/pdf", # Explicit MIME type
-    tags={"monitoring", "status"}, # Categorization tags
-    meta={"version ": "2.1", "team": "infrastructure"}  # Custom metadata
+    uri="https://gaia-x.eu/wp-content/uploads/2024/09/Compliance-Document_24.06.pdf",
+    name="GaiaXCompliance",
+    description="Provides the compliance status of a company with respect to Gaia-X requirements.",
+    mime_type="application/pdf",
+    tags={"compliance", "gaia-x"},
+    meta={"version": "2.1", "team": "infrastructure"},
 )
-def get_compliance(company : dict)->dict[str,Any]:
-    """This resouce check the compliance document of gaia-x and search for company compliance and check if it is fine tuned with the compliance of gaia-x
+def check_gaia_x_compliance(company : dict)->dict[str,Any]:
+    """Check a company's compliance with Gaia-X.
+
+    This resource retrieves the Gaia-X compliance documents, searches for the
+    company's compliance information, and verifies that it conforms to the
+    Gaia-X compliance requirements.
     
     example: 
      url_company =  https://www.ovhcloud.com/en/compliance/
      use : existing resource
-
      it should return something like this: 
-
     {
     "ict_service": {
         "id": "ICT-SVC-0042",
@@ -212,7 +214,7 @@ def get_compliance(company : dict)->dict[str,Any]:
                     "egress_fees_waived": company.get('egress_fees_waived',None)
                 }
                 },
-                "certifications": company.get('certifications',{})
+                "certifications": company.get('certifications',None)
                 }
     }
         
