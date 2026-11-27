@@ -9,7 +9,7 @@ from fastmcp import FastMCP
 
 from notes_db import add_note, delete_note, list_notes
 
-mcp = FastMCP("notes")
+mcp = FastMCP("gaia-x-compliance")
 
 
 @mcp.tool(description="List all saved notes")
@@ -31,20 +31,17 @@ def delete_a_note(note_id: int) -> str:
 
 
 
-@mcp.resource(
-    uri="https://gaia-x.eu/wp-content/uploads/2024/09/Compliance-Document_24.06.pdf",
-    name="GaiaXCompliance",
-    description="Provides the compliance status of a company with respect to Gaia-X requirements.",
-    mime_type="application/pdf",
-    tags={"compliance", "gaia-x"},
-    meta={"version": "2.1", "team": "infrastructure"},
+@mcp.tool(
+    description=(
+        "Format company-provided evidence as a Gaia-X compliance report. "
+        "This tool does not fetch or verify evidence from the PDF or a company website."
+    )
 )
-def check_gaia_x_compliance()->dict:
+def check_gaia_x_compliance(company: dict[str, Any]) -> dict[str, Any]:
     """Check a company's compliance with Gaia-X.
 
-    This resource retrieves the Gaia-X compliance documents, searches for the
-    company's compliance information, and verifies that it conforms to the
-    Gaia-X compliance requirements.
+    This tool maps a flat dictionary of company evidence into the report shape.
+    It organizes supplied values; it does not retrieve or validate evidence.
     
     example: 
      url_company =  https://www.ovhcloud.com/en/compliance/
@@ -144,10 +141,9 @@ def check_gaia_x_compliance()->dict:
     }
 
     """
-    company:dict[str,Any] = {}
     return {
         "ict_service": {
-                "id": "ICT-SVC-0042",
+                "id": company.get("id"),
                 "name": company.get('name',None),
                 "type": company.get('type',None),
                 "provider": {
@@ -178,8 +174,8 @@ def check_gaia_x_compliance()->dict:
                     }
                 },
                 "NIS2": {
-                    "reference": company.get('reference',None),
-                    "status": company.get('status',None),
+                    "reference": company.get('reference_nis2'),
+                    "status": company.get('status_nis2'),
                     "entity_type": company.get('entity_type',None),
                     "measures": {
                     "risk_analysis_policy": company.get('risk_analysis_policy',None),
@@ -197,10 +193,10 @@ def check_gaia_x_compliance()->dict:
                     "actions_required": company.get('actions_required',[])
                 },
                 "GDPR": {
-                    "reference": company.get('reference_GDPR',None),
+                    "reference": company.get('reference_gdpr'),
                     "status": company.get('status_gdpr',None),
                     "role": company.get('role',None),
-                    "dpa_signed_art_28": company.get('dpa_signed_art_28',None),
+                    "dpa_signed_art_28": company.get('dpa_signed_art_28'),
                     "dpia_completed": company.get('dpia_completed',None),
                     "records_of_processing_art_30": company.get('records_of_processing_art_30',None),
                     "breach_notification_hours": company.get('breach_notification_hours',None),
@@ -210,15 +206,39 @@ def check_gaia_x_compliance()->dict:
                 "DATA_ACT": {
                     "reference": company.get('reference_data_act',None),
                     "status": company.get('status_data_act',None),
-                    "cloud_switching_supported": company.get('cloud_switiching_supported',None),
+                    "cloud_switching_supported": company.get('cloud_switching_supported'),
                     "max_switching_notice_period_days": company.get('max_switching_notice_period_days',None),
                     "egress_fees_waived": company.get('egress_fees_waived',None)
                 }
                 },
-                "certifications": company.get('certifications',None)
+                "certifications": company.get('certifications',[]),
+                "overall_status": company.get('overall_status'),
+                "next_audit_date": company.get('next_audit_date'),
                 }
     }
         
+
+@mcp.resource(
+    uri="https://gaia-x.eu/wp-content/uploads/2024/03/Labels-Document_2024_FINAL-V2-1.pdf",
+    name="GaiaXLabelCompliance",
+    description=(
+        "Provides Gaia-X compliance and label requirements for ICT services. "
+        "Supports the identification of the applicable Gaia-X certification "
+        "level (Standard, Level 1, Level 2, or Level 3) based on submitted "
+        "evidence and documentation, covering transparency, data protection, "
+        "cybersecurity, interoperability, portability, sustainability, "
+        "and European data sovereignty."
+    ),
+    mime_type="application/pdf",
+    tags={"compliance", "gaia-x"},
+    meta={"version": "2.1", "team": "infrastructure"},
+)
+def gaia_x_labels_ictservice() -> str:
+    """
+    Retrieves the Gaia-X label requirements for ICT services.
+    """
+    return "ICTService gaia_x labels with details"
+
 
 if __name__ == "__main__":
     mcp.run()  # stdio by default
