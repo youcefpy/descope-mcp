@@ -39,7 +39,7 @@ def delete_a_note(note_id: int) -> str:
     tags={"compliance", "gaia-x"},
     meta={"version": "2.1", "team": "infrastructure"},
 )
-def check_gaia_x_compliance(company : dict)->dict[str,Any]:
+def check_gaia_x_compliance()->dict:
     """Check a company's compliance with Gaia-X.
 
     This resource retrieves the Gaia-X compliance documents, searches for the
@@ -144,6 +144,7 @@ def check_gaia_x_compliance(company : dict)->dict[str,Any]:
     }
 
     """
+    company:dict[str,Any] = {}
     return {
         "ict_service": {
                 "id": "ICT-SVC-0042",
