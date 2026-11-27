@@ -3,6 +3,7 @@
 Three tools over a tiny SQLite "notes" database. No network, no auth.
 Claude Desktop / Cursor launch this file as a subprocess and talk to it over stdin/stdout.
 """
+from typing import Any
 
 from fastmcp import FastMCP
 
@@ -28,6 +29,193 @@ def delete_a_note(note_id: int) -> str:
     """Delete a note by id."""
     return "deleted" if delete_note(owner="local", note_id=note_id) else "not found"
 
+
+
+@mcp.resource(
+    uri="https://gaia-x.eu/wp-content/uploads/2024/09/Compliance-Document_24.06.pdf",      # Explicit URI (required)
+    name="GaiaXCompilance",     # Custom name
+    description="Provide the compliance for a company if there have respecte the compliance", # Custom description
+    mime_type="application/pdf", # Explicit MIME type
+    tags={"monitoring", "status"}, # Categorization tags
+    meta={"version ": "2.1", "team": "infrastructure"}  # Custom metadata
+)
+def get_compliance(company : dict)->dict[str,Any]:
+    """This resouce check the compliance document of gaia-x and search for company compliance and check if it is fine tuned with the compliance of gaia-x
+    
+    example: 
+     url_company =  https://www.ovhcloud.com/en/compliance/
+     use : existing resource
+
+     it should return something like this: 
+
+    {
+    "ict_service": {
+        "id": "ICT-SVC-0042",
+        "name": "Plateforme de paiement cloud",
+        "type": "SaaS",
+        "provider": {
+        "name": "ExampleCloud SAS",
+        "country": "FR",
+        "lei": "5493001KJTIIGC8Y1R12",
+        "subcontractors": ["DataHost GmbH (DE)", "BackupSecure BV (NL)"]
+        },
+        "criticality": "critical_or_important_function",
+        "data_location": ["FR", "DE"],
+        "compliance": {
+        "DORA": {
+            "reference": "Règlement (UE) 2022/2554",
+            "status": "compliant",
+            "last_review": "2026-09-15",
+            "controls": {
+            "ict_risk_management_framework": True,
+            "register_of_information_updated": True,
+            "contract_clauses_art_30": {
+                "service_level_descriptions": True,
+                "audit_and_access_rights": True,
+                "exit_strategy_and_transition_period": True,
+                "incident_assistance": True
+            },
+            "incident_reporting_process": True,
+            "resilience_testing": {
+                "basic_tests": "annual",
+                "tlpt": "every_3_years"
+            },
+            "concentration_risk_assessed": True
+            }
+        },
+        "NIS2": {
+            "reference": "Directive (UE) 2022/2555",
+            "status": "partially_compliant",
+            "entity_type": "essential",
+            "measures": {
+            "risk_analysis_policy": True,
+            "incident_handling": True,
+            "business_continuity_and_backup": True,
+            "supply_chain_security": True,
+            "cryptography_and_encryption": True,
+            "multi_factor_authentication": False
+            },
+            "incident_notification": {
+            "early_warning_hours": 24,
+            "incident_notification_hours": 72,
+            "final_report_days": 30
+            },
+            "actions_required": ["Déployer la MFA sur les comptes administrateurs"]
+        },
+        "GDPR": {
+            "reference": "Règlement (UE) 2016/679",
+            "status": "compliant",
+            "role": "processor",
+            "dpa_signed_art_28": True,
+            "dpia_completed": True,
+            "records_of_processing_art_30": True,
+            "breach_notification_hours": 72,
+            "international_transfers": {
+            "exists": False,
+            "mechanism": null
+            },
+            "dpo_contact": "dpo@example.eu"
+        },
+        "DATA_ACT": {
+            "reference": "Règlement (UE) 2023/2854",
+            "status": "compliant",
+            "cloud_switching_supported": True,
+            "max_switching_notice_period_days": 60,
+            "egress_fees_waived": True
+        }
+        },
+        "certifications": [
+        {
+            "standard": "ISO/IEC 27001:2022",
+            "valid_until": "2028-03-31",
+            "certifier": "Bureau Veritas"
+        },
+        {
+            "standard": "SOC 2 Type II",
+            "valid_until": "2027-06-30",
+            "certifier": "Auditeur indépendant"
+        }
+        ],
+        "overall_status": "partially_compliant",
+        "next_audit_date": "2027-02-01"
+    }
+    }
+
+    """
+    return {
+        "ict_service": {
+                "id": "ICT-SVC-0042",
+                "name": company.get('name',None),
+                "type": company.get('type',None),
+                "provider": {
+                "name": company.get('name_provider',None),
+                "country": company.get('country_provider',None),
+                "lei": company.get('lei_provider',None),
+                "subcontractors": company.get('subcontractors',[]),
+                },
+                "criticality": company.get('criticality',None),
+                "data_location":company.get('data_location',[]),
+                "compliance": {
+                "DORA": {
+                    "reference": company.get('reference_dora',None),
+                    "status": company.get('status_dora',None),
+                    "last_review": company.get('last_review_dora',None),
+                    "controls": {
+                    "ict_risk_management_framework": company.get('ict_risk_management_framework_control',None),
+                    "register_of_information_updated": company.get('register_of_information_updated_control',None),
+                    "contract_clauses_art_30": {
+                        "service_level_descriptions": company.get('service_level_descriptions',None),
+                        "audit_and_access_rights": company.get('audit_and_access_rights',None),
+                        "exit_strategy_and_transition_period": company.get('exit_strategy_and_transition_period',None),
+                        "incident_assistance": company.get('incident_assistance',None)
+                    },
+                    "incident_reporting_process": company.get('incident_reporting_process',None),
+                    "resilience_testing": company.get('resilience_testing',{}),
+                    "concentration_risk_assessed": company.get('concentration_risk_assessed',None)
+                    }
+                },
+                "NIS2": {
+                    "reference": company.get('reference',None),
+                    "status": company.get('status',None),
+                    "entity_type": company.get('entity_type',None),
+                    "measures": {
+                    "risk_analysis_policy": company.get('risk_analysis_policy',None),
+                    "incident_handling": company.get('incident_handling',None),
+                    "business_continuity_and_backup": company.get('business_continuity_and_backup',None),
+                    "supply_chain_security": company.get('supply_chain_security',None),
+                    "cryptography_and_encryption": company.get('cryptography_and_encryption',None),
+                    "multi_factor_authentication": company.get('multi_factor_authentication',None)
+                    },
+                    "incident_notification": {
+                    "early_warning_hours": company.get('early_warning_hours',None),
+                    "incident_notification_hours": company.get('incident_notification_hours',None),
+                    "final_report_days": company.get('final_report_days',None)
+                    },
+                    "actions_required": company.get('actions_required',[])
+                },
+                "GDPR": {
+                    "reference": company.get('reference_GDPR',None),
+                    "status": company.get('status_gdpr',None),
+                    "role": company.get('role',None),
+                    "dpa_signed_art_28": company.get('dpa_signed_art_28',None),
+                    "dpia_completed": company.get('dpia_completed',None),
+                    "records_of_processing_art_30": company.get('records_of_processing_art_30',None),
+                    "breach_notification_hours": company.get('breach_notification_hours',None),
+                    "international_transfers": company.get('international_transfers',{}),
+                    "dpo_contact": company.get('dpo_contact',None)
+                },
+                "DATA_ACT": {
+                    "reference": company.get('reference_data_act',None),
+                    "status": company.get('status_data_act',None),
+                    "cloud_switching_supported": company.get('cloud_switiching_supported',None),
+                    "max_switching_notice_period_days": company.get('max_switching_notice_period_days',None),
+                    "egress_fees_waived": company.get('egress_fees_waived',None)
+                }
+                },
+                "certifications": company.get('certifications',{})
+                }
+    }
+        
 
 if __name__ == "__main__":
     mcp.run()  # stdio by default
