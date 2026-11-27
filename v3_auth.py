@@ -10,8 +10,8 @@ What changed vs v2:
      enforce scopes and (optionally) fetch tokens for third-party services.
   3. Notes are stored per user (the `sub` claim), so two users never see each other's notes.
 """
-
 import os
+from typing import Any
 
 import httpx
 from descope_mcp import (
@@ -40,7 +40,8 @@ auth = DescopeProvider(
     base_url=BASE_URL,
     scopes_supported=["notes:read", "notes:write"],  # advertised to clients during discovery
 )
-mcp = FastMCP("notes", auth=auth)
+print(auth)
+mcp: FastMCP[Any] = FastMCP("notes", auth=auth)
 
 # --- 2. Descope's MCP SDK: scope checks + connection (third-party) tokens ---------------
 DescopeMCP(well_known_url=CONFIG_URL, mcp_server_url=SERVER_URL)
@@ -53,6 +54,7 @@ def current_user(*scopes: str) -> tuple[str, str]:
         raise PermissionError("Authentication required")
     claims = validate_token(tok.token)  # Descope re-validates signature, expiry and audience
     claims.setdefault("scopes", tok.scopes)
+    print(claims)
     require_scopes(claims, list(scopes))  # raises InsufficientScopeError (MCP spec format)
     return claims.get("sub") or claims.get("userId"), tok.token
 
